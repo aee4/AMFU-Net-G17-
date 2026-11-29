@@ -21,6 +21,33 @@ All notebooks run on Kaggle (GPU T4 x2, internet on). Each one writes its own co
 
 The **paper model** is the average of `R5_aug_s42`, `R5_aug_s1` and `R5_aug_s2` from `05_round_R5`. Each member averages the scan and its mirror image (flip TTA).
 
+## After the presentation: R8 to R16
+
+Every comparison is paired per scan against the paper model on the same 266 test scans and on BrEaST, with 95% bootstrap confidence intervals. Choices are made on validation; test is checked once.
+
+| Notebook | Question | Outcome |
+| --- | --- | --- |
+| `10_round_R8`, `11_round_R9_*` | RadImageNet encoder, FDA, combinations | No internal gain. **Note:** `fda=True` never took effect in R8/R9 (a global-variable bug, fixed in R16), so those FDA rows are not real FDA results |
+| `12_round_R10` | EMA weights, MiT-B2 and ConvNeXt-T encoders, first crop-and-refine | Encoders/EMA: no gain alone. **Crop-and-refine works** |
+| `13_round_R11_crop_refine`, `14_round_R12_crop_refine` | Second-stage refiners on the lesion crop (ResNet-34, ConvNeXt-T, MiT-B2; 768 px; sweeps) | Paper model + refiner mean: **test 89.78 (+0.41), BrEaST 80.58 (+0.90)**; 768 px and sweeps add nothing |
+| `15_round_R13_app_refiners` | Refiners for the app model; second MiT-B2 seed | App: **89.06 → 89.51 (+0.45, CI +0.09 to +0.75)**, shipped in the app. Paper model + 2× MiT-B2: **89.80 / 80.59** (best) |
+| `16_export_refiners_to_huggingface` | Publish refiners | `aee4/G17-BUS-Segmentation` `final_refine/`, `r5_paper_refine/` (rev 37888c7) |
+| `17_round_R14_amfu_modules` | AMFU-Net DAG / MFEF modules on U-Net++ R34 | All lower on test (−0.5 to −1.5); dropped |
+| `18_round_R15_mit_refiners` | Stronger MiT refiners (MiT-B3, SegFormer, 3rd seed) | Each +0.36 to +0.39 alone; combined they plateau at 89.8 |
+| `19_round_R16_shadow_fda` | Dark-shadow augmentation (3 seeds); first real FDA run | Shadow ensemble 88.71 (−0.65); FDA −0.9 internal / +1.0 BrEaST; neither adopted |
+
+Analysis notebooks added in this round:
+
+| Notebook | What it shows |
+| --- | --- |
+| `analysis/image_quality_and_enhancement` | Poorly segmented scans are darker at the low end. 31 enhancement methods (CLAHE, AGCWD, Retinex, Lee/Kuan, SRAD, BM3D, …), frame crop and test-time BN adaptation, all or gated: none helps on held-out scans (0.00 test) |
+| `analysis/medsam_zero_shot_and_label_check` | MedSAM prompted with the stage-1 box: +0.05 test (no effect). Label check flags 7 val/test scans whose masks disagree with all models; test #28 and #41 include the acoustic shadow. Those 5 test masks may cost ≈0.9 Dice |
+| `analysis/train_label_check_and_mixed_stage1` | Only 4 of 2,102 training masks flagged. Mixing R10 models into the R5 ensemble wins on validation but loses on test (−0.43) |
+| `analysis/multiscale_tta` | Multi-scale TTA: no gain |
+| `analysis/paper_statistics` | Paired bootstrap / Wilcoxon statistics used in the report |
+
+**Current best:** paper ensemble + two MiT-B2 crop refiners, test 89.80, BrEaST 80.59. App: 89.51 (refiners in `final_refine/`). Next candidate: fine-tuning MedSAM's mask decoder as a refiner.
+
 ## Analysis notebooks (`analysis/`)
 
 | Notebook | What it shows |
