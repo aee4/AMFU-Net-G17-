@@ -77,3 +77,4 @@ Analysis notebooks added in this round:
 3. Save & Run All.
 
 The splits come from `Ahorts/G17-preprocessed-dataset`. The test set is pinned to the same 266 scans as Exp-16 to Exp-25, so every number above compares directly with Exp-25.
+| 20_round_R17_distill | Distil the 3-seed ensemble into one network (U-Net++ R34 ×2 seeds, R18 with/without KD); two-stage table with the MiT-B2 refiner | Running (results to follow) |
