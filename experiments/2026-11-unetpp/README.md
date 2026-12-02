@@ -35,6 +35,9 @@ Every comparison is paired per scan against the paper model on the same 266 test
 | `17_round_R14_amfu_modules` | AMFU-Net DAG / MFEF modules on U-Net++ R34 | All lower on test (−0.5 to −1.5); dropped |
 | `18_round_R15_mit_refiners` | Stronger MiT refiners (MiT-B3, SegFormer, 3rd seed) | Each +0.36 to +0.39 alone; combined they plateau at 89.8 |
 | `19_round_R16_shadow_fda` | Dark-shadow augmentation (3 seeds); first real FDA run | Shadow ensemble 88.71 (−0.65); FDA −0.9 internal / +1.0 BrEaST; neither adopted |
+| `20_round_R17_distill` | Distil the presented 3-seed ensemble into one network (kd 0.5): U-Net++ R34 seeds 42 and 1; R18 with and without KD | Seed 42 + MiT-B2: 89.33 test / 80.13 BrEaST at 53.5M (recommended 89.82 / 80.58 at 105.7M). Seed 1 + MiT-B2: 88.76 / 79.07 (−1.06 / −1.51 vs recommended, CIs exclude 0). Validation did not separate the seeds; not adopted |
+| `21_round_R18_multibox` | Multi-candidate boxes: refiner on up to 3 stage-1 blobs (threshold 0.5 or 0.3), a rule picks (inference only) | Null: best on validation ties the recommended model (87.13); test −0.01. Stage 1 gives ~1.04 blobs per scan, so there is rarely anything to pick. Oracle ceiling: test 90.25, BrEaST 82.71 |
+| `22_round_R19_distill_seeds` | KD seed spread (kd 0.5, seeds 2 and 3) and stronger KD (kd 0.9, flip-TTA teacher, seeds 42 and 1); fp16 storage check of the recommended model | Running |
 
 Analysis notebooks added in this round:
 
@@ -77,4 +80,3 @@ Analysis notebooks added in this round:
 3. Save & Run All.
 
 The splits come from `Ahorts/G17-preprocessed-dataset`. The test set is pinned to the same 266 scans as Exp-16 to Exp-25, so every number above compares directly with Exp-25.
-| 20_round_R17_distill | Distil the 3-seed ensemble into one network (U-Net++ R34 ×2 seeds, R18 with/without KD); two-stage table with the MiT-B2 refiner | Running (results to follow) |
